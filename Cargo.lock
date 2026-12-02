@@ -2668,6 +2668,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
+name = "repo-dirs"
+version = "0.1.0"
+source = "git+https://github.com/tomet-lang/repo-dirs.git#69e2eab87f5b6c234aa2138f99a261c0c890c90f"
+
+[[package]]
 name = "reqwest"
 version = "0.12.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3708,6 +3713,7 @@ name = "tomet-shelf-config"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "repo-dirs",
  "serde",
  "toml 0.8.23",
 ]

@@ -22,6 +22,7 @@ tomet-shelf-search      = { path = "crates/tomet-shelf-headless-search" }
 tomet-shelf-serve       = { path = "crates/tomet-shelf-headless-serve" }
 
 #= Tomet
+repo-dirs = { git = "https://github.com/tomet-lang/repo-dirs.git" }
 tomet = { git = "https://github.com/tomet-lang/tomet.git", features = [
   "deps",
   "html",

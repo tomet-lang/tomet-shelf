@@ -53,6 +53,12 @@ pub trait DevServerHandler: Send + Sync + 'static {
     fn extend_router(&self, router: Router) -> Router {
         router
     }
+
+    /// Additional directories or files to watch non-recursively (e.g. an
+    /// external `.config/` directory outside `watch_dir`).
+    fn extra_watch_paths(&self) -> Vec<PathBuf> {
+        Vec::new()
+    }
 }
 
 /// Run a generic development server with live reload.
@@ -101,6 +107,17 @@ where
         }
 
         info!("Watching {} for changes...", watch_target.display());
+
+        for extra_path in watcher_handler.extra_watch_paths() {
+            if let Err(e) = watcher.watch(&extra_path, RecursiveMode::NonRecursive) {
+                warn!(
+                    "Failed to watch extra path {}: {e}",
+                    extra_path.display()
+                );
+            } else {
+                info!("Watching {} for changes...", extra_path.display());
+            }
+        }
 
         let mut pending: Vec<Event> = Vec::new();
         let mut batch_started = Instant::now();

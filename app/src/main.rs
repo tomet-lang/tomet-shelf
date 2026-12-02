@@ -57,10 +57,10 @@ async fn main() -> Result<()> {
             .await?;
         }
         Commands::Init { dir, title } => {
-            let target_file = dir.join("shelf.toml");
-            if target_file.exists() {
-                anyhow::bail!("Configuration already exists: {}", target_file.display());
+            if let Some(existing) = BookConfig::resolve_path_for_dir(&dir)? {
+                anyhow::bail!("Configuration already exists: {}", existing.display());
             }
+            let target_file = BookConfig::preferred_path_for_dir(&dir)?;
 
             let book_title = title.unwrap_or_else(|| {
                 dir.file_name()
@@ -102,6 +102,9 @@ exclude = [
 "#
             );
 
+            if let Some(parent) = target_file.parent() {
+                fs::create_dir_all(parent)?;
+            }
             fs::write(&target_file, template)?;
             info!("Created configuration: {}", target_file.display());
         }

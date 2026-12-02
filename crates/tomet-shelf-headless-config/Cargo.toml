@@ -6,6 +6,9 @@ rust-version.workspace = true
 description            = "Configuration data types and parser for tomet-shelf"
 
 [dependencies]
+#= Tomet
+repo-dirs = { workspace = true }
+
 #= Crates.io
 anyhow = { workspace = true }
 serde  = { workspace = true }

@@ -1,4 +1,5 @@
 use anyhow::{Context, Result};
+use repo_dirs::{ConfigLocator, RepoDirs};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -411,15 +412,46 @@ impl BookConfig {
         toml::from_str(content).context("Failed to parse TOML configuration")
     }
 
+    fn locator_for_dir(dir: &Path) -> Result<ConfigLocator> {
+        let abs_dir = std::path::absolute(dir)
+            .with_context(|| format!("Failed to resolve path {}", dir.display()))?;
+        let locator = match RepoDirs::discover(&abs_dir)
+            .with_context(|| format!("Failed to discover repository root from {}", dir.display()))?
+        {
+            Some(repo) => repo
+                .locate()
+                .in_config("shelf.toml")
+                .candidate(abs_dir.join("shelf.toml")),
+            None => RepoDirs::from_root(&abs_dir)
+                .locate()
+                .in_config("shelf.toml")
+                .in_root("shelf.toml"),
+        };
+        Ok(locator)
+    }
+
+    /// Resolves the existing `shelf.toml` path for `dir`, preferring `<repo_root>/.config/shelf.toml`
+    /// and falling back to `<dir>/shelf.toml`.
+    pub fn resolve_path_for_dir(dir: &Path) -> Result<Option<PathBuf>> {
+        Ok(Self::locator_for_dir(dir)?.resolve()?)
+    }
+
+    /// Returns the preferred `shelf.toml` path for `dir` (`<repo_root>/.config/shelf.toml`).
+    pub fn preferred_path_for_dir(dir: &Path) -> Result<PathBuf> {
+        Self::locator_for_dir(dir)?
+            .preferred()
+            .context("ConfigLocator has no candidate paths")
+    }
+
     pub fn load_from_dir(dir: &Path) -> Result<Self> {
-        let config_path = dir.join("shelf.toml");
-        if config_path.exists() {
-            let content = std::fs::read_to_string(&config_path)
-                .with_context(|| format!("Failed to read {}", config_path.display()))?;
-            Self::load_from_str(&content)
-                .with_context(|| format!("Failed to parse {}", config_path.display()))
-        } else {
-            Ok(BookConfig::default())
+        match Self::resolve_path_for_dir(dir)? {
+            Some(config_path) => {
+                let content = std::fs::read_to_string(&config_path)
+                    .with_context(|| format!("Failed to read {}", config_path.display()))?;
+                Self::load_from_str(&content)
+                    .with_context(|| format!("Failed to parse {}", config_path.display()))
+            }
+            None => Ok(BookConfig::default()),
         }
     }
 }
@@ -516,5 +548,89 @@ base_path = "/docs"
             ..Default::default()
         };
         assert!(!meta_ja.is_english());
+    }
+
+    struct TempDir {
+        path: PathBuf,
+    }
+
+    impl TempDir {
+        fn new(name: &str) -> Self {
+            use std::sync::atomic::{AtomicU64, Ordering};
+            static COUNTER: AtomicU64 = AtomicU64::new(0);
+            let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path = std::env::temp_dir().join(format!(
+                "tomet-shelf-config-test-{}-{}-{}",
+                name,
+                std::process::id(),
+                id
+            ));
+            let _ = std::fs::remove_dir_all(&path);
+            std::fs::create_dir_all(&path).unwrap();
+            Self { path }
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.path);
+        }
+    }
+
+    #[test]
+    fn loads_dot_config_shelf_toml_from_repo_root() {
+        let tmp = TempDir::new("dot-config");
+        let root = &tmp.path;
+        let tmtroot = root.join("tmtroot");
+        std::fs::create_dir_all(root.join(".config")).unwrap();
+        std::fs::create_dir_all(&tmtroot).unwrap();
+        std::fs::write(
+            root.join(".config/shelf.toml"),
+            "[book]\ntitle = \"From Config\"\n",
+        )
+        .unwrap();
+
+        let cfg = BookConfig::load_from_dir(&tmtroot).unwrap();
+        assert_eq!(cfg.book.title, "From Config");
+    }
+
+    #[test]
+    fn falls_back_to_legacy_shelf_toml_in_dir() {
+        let tmp = TempDir::new("legacy-fallback");
+        let root = &tmp.path;
+        let tmtroot = root.join("tmtroot");
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        std::fs::create_dir_all(&tmtroot).unwrap();
+        std::fs::write(tmtroot.join("shelf.toml"), "[book]\ntitle = \"Legacy\"\n").unwrap();
+
+        let cfg = BookConfig::load_from_dir(&tmtroot).unwrap();
+        assert_eq!(cfg.book.title, "Legacy");
+    }
+
+    #[test]
+    fn errors_when_both_dot_config_and_legacy_shelf_toml_exist() {
+        let tmp = TempDir::new("ambiguous");
+        let root = &tmp.path;
+        let tmtroot = root.join("tmtroot");
+        std::fs::create_dir_all(root.join(".config")).unwrap();
+        std::fs::create_dir_all(&tmtroot).unwrap();
+        std::fs::write(root.join(".config/shelf.toml"), "[book]\ntitle = \"New\"\n").unwrap();
+        std::fs::write(tmtroot.join("shelf.toml"), "[book]\ntitle = \"Old\"\n").unwrap();
+
+        let err = BookConfig::load_from_dir(&tmtroot).unwrap_err();
+        let resolve_err = err.downcast_ref::<repo_dirs::ResolveError>().unwrap();
+        assert!(matches!(resolve_err, repo_dirs::ResolveError::Ambiguous(_)));
+    }
+
+    #[test]
+    fn preferred_path_for_dir_returns_repo_dot_config_shelf_toml() {
+        let tmp = TempDir::new("preferred");
+        let root = &tmp.path;
+        let tmtroot = root.join("tmtroot");
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        std::fs::create_dir_all(&tmtroot).unwrap();
+
+        let preferred = BookConfig::preferred_path_for_dir(&tmtroot).unwrap();
+        assert_eq!(preferred, root.join(".config/shelf.toml"));
     }
 }

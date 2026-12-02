@@ -20,6 +20,7 @@ pub struct TometDevHandler {
     src_dir: PathBuf,
     out_dir: PathBuf,
     config: RwLock<BookConfig>,
+    config_paths: Vec<PathBuf>,
     renderer_factory: Arc<dyn RendererFactory>,
     excludes: RwLock<Vec<String>>,
     state: Arc<RwLock<Option<VaultState>>>,
@@ -33,10 +34,12 @@ impl TometDevHandler {
         renderer_factory: Arc<dyn RendererFactory>,
     ) -> Self {
         let excludes = exclude_prefixes(&config);
+        let config_paths = config_paths_for_dir(&src_dir);
         Self {
             src_dir,
             out_dir,
             config: RwLock::new(config),
+            config_paths,
             renderer_factory,
             excludes: RwLock::new(excludes),
             state: Arc::new(RwLock::new(None)),
@@ -109,7 +112,13 @@ impl DevServerHandler for TometDevHandler {
     fn on_events(&self, events: &[Event]) -> Vec<ReloadSignal> {
         let mut signals = Vec::new();
         let excludes = self.excludes.read().unwrap().clone();
-        let plan = plan_events(events, &self.src_dir, &self.out_dir, &excludes);
+        let plan = plan_events(
+            events,
+            &self.src_dir,
+            &self.out_dir,
+            &excludes,
+            &self.config_paths,
+        );
         if plan.is_empty() {
             return signals;
         }
@@ -242,6 +251,10 @@ impl DevServerHandler for TometDevHandler {
             let fallback_config = fallback_config.clone();
             async move { handle_http_request(&uri, &state, &src_dir, &fallback_config) }
         })
+    }
+
+    fn extra_watch_paths(&self) -> Vec<PathBuf> {
+        extra_watch_paths_for_dir(&self.src_dir, &self.config_paths)
     }
 }
 
@@ -485,6 +498,61 @@ impl RebuildPlan {
     }
 }
 
+fn normalize_watch_path(path: &Path) -> PathBuf {
+    if let Ok(canon) = path.canonicalize() {
+        return canon;
+    }
+    if let Some(parent) = path.parent()
+        && let Some(name) = path.file_name()
+        && let Ok(canon_parent) = parent.canonicalize()
+    {
+        return canon_parent.join(name);
+    }
+    std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf())
+}
+
+fn config_paths_for_dir(src_dir: &Path) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Ok(Some(resolved)) = BookConfig::resolve_path_for_dir(src_dir) {
+        candidates.push(resolved);
+    }
+    if let Ok(preferred) = BookConfig::preferred_path_for_dir(src_dir) {
+        candidates.push(preferred);
+    }
+    candidates.push(src_dir.join("shelf.toml"));
+
+    let mut normalized = Vec::new();
+    for candidate in candidates {
+        let norm = normalize_watch_path(&candidate);
+        if !normalized.contains(&norm) {
+            normalized.push(norm);
+        }
+    }
+    normalized
+}
+
+fn extra_watch_paths_for_dir(src_dir: &Path, config_paths: &[PathBuf]) -> Vec<PathBuf> {
+    let norm_src = normalize_watch_path(src_dir);
+    let mut parents = Vec::new();
+    for cfg_path in config_paths {
+        if let Some(parent) = cfg_path.parent() {
+            let norm_parent = normalize_watch_path(parent);
+            if !norm_parent.starts_with(&norm_src)
+                && norm_parent.exists()
+                && !parents.contains(&norm_parent)
+            {
+                parents.push(norm_parent);
+            }
+        }
+    }
+    parents
+}
+
+fn is_config_path(path: &Path, config_paths: &[PathBuf]) -> bool {
+    let norm = normalize_watch_path(path);
+    config_paths.iter().any(|cfg| cfg == &norm)
+}
+
 fn is_ignored_event_path(path: &Path, src_dir: &Path, out_dir: &Path, excludes: &[String]) -> bool {
     if path.starts_with(out_dir) {
         return true;
@@ -501,6 +569,7 @@ fn plan_events(
     src_dir: &Path,
     out_dir: &Path,
     excludes: &[String],
+    config_paths: &[PathBuf],
 ) -> RebuildPlan {
     let mut plan = RebuildPlan::default();
     let mut seen_docs: HashSet<PathBuf> = HashSet::new();
@@ -515,6 +584,11 @@ fn plan_events(
             if !matches!(kind, notify::event::ModifyKind::Name(_)));
 
         for path in &event.paths {
+            if is_config_path(path, config_paths) {
+                plan.global = true;
+                continue;
+            }
+
             if is_ignored_event_path(path, src_dir, out_dir, excludes) {
                 continue;
             }
@@ -579,11 +653,14 @@ mod tests {
     }
 
     pub fn plan(events: &[Event], src: &str, out: &str) -> RebuildPlan {
+        let src_dir = Path::new(src);
+        let config_paths = config_paths_for_dir(src_dir);
         plan_events(
             events,
-            Path::new(src),
+            src_dir,
             Path::new(out),
             &["dist".to_string()],
+            &config_paths,
         )
     }
 
@@ -681,6 +758,71 @@ mod tests {
     fn config_changes_force_a_full_rebuild() {
         let plan = plan(&[modified(&["/vault/shelf.toml"])], "/vault", "/vault/dist");
         assert!(plan.global);
+    }
+
+    #[test]
+    fn dot_config_inside_src_dir_is_recognized_as_config_change() {
+        let plan = plan(
+            &[modified(&["/vault/.config/shelf.toml"])],
+            "/vault",
+            "/vault/dist",
+        );
+        assert!(
+            plan.global,
+            ".config/shelf.toml inside src_dir must not be dropped by dot-prefix ignore rule"
+        );
+
+        let unrelated_dotfile = plan_batch(&[modified(&["/vault/.config/other.toml"])]);
+        assert!(
+            unrelated_dotfile.is_empty(),
+            "other dotfiles under .config/ should still be ignored"
+        );
+    }
+
+    #[test]
+    fn repo_dot_config_outside_src_dir_is_recognized_and_watched() {
+        let unique = format!(
+            "tomet-serve-repo-cfg-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        );
+        let repo_root = std::env::temp_dir().join(unique);
+        let dot_git = repo_root.join(".git");
+        let dot_config = repo_root.join(".config");
+        let tmtroot = repo_root.join("tmtroot");
+        let out_dir = tmtroot.join("dist");
+        std::fs::create_dir_all(&dot_git).unwrap();
+        std::fs::create_dir_all(&dot_config).unwrap();
+        std::fs::create_dir_all(&tmtroot).unwrap();
+
+        let repo_cfg = dot_config.join("shelf.toml");
+        std::fs::write(&repo_cfg, "[book]\ntitle = \"Repo Config\"\n").unwrap();
+
+        let config_paths = config_paths_for_dir(&tmtroot);
+        let extra_watch = extra_watch_paths_for_dir(&tmtroot, &config_paths);
+        assert_eq!(
+            extra_watch,
+            vec![normalize_watch_path(&dot_config)],
+            "external .config directory must be watched non-recursively"
+        );
+
+        let repo_cfg_str = repo_cfg.to_string_lossy().into_owned();
+        let rebuild = plan_events(
+            &[modified(&[&repo_cfg_str])],
+            &tmtroot,
+            &out_dir,
+            &["dist".to_string()],
+            &config_paths,
+        );
+        assert!(
+            rebuild.global,
+            "<repo_root>/.config/shelf.toml must trigger a global rebuild"
+        );
+
+        let _ = std::fs::remove_dir_all(&repo_root);
     }
 
     #[test]
