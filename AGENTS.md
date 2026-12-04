@@ -1,4 +1,4 @@
-<!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet export .`. -->
+<!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet-convert .`. -->
 
 # TometShelf
 
@@ -33,7 +33,7 @@ All Markdown files (`README.md`, `AGENTS.md`, `CLAUDE.md`) are generated build a
 
 - Never edit a `.md` file directly.
 - Always edit the corresponding `.tmt` file under `tmtroot/`.
-- Run `just docs` (or `tomet export .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
+- Run `just docs` (or `tomet-convert .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
 - Direct edits to generated `.md` files will be overwritten and will fail CI / lint checks.
 
 ## Project overview
@@ -68,8 +68,8 @@ Useful recipes defined in `justfile`:
 - `just ci`: Runs `check`, `test`, `nix fmt -- --ci`, clippy, and lockfile diff checks.
 - `just dev`: Serves a test vault (e.g. `tmtroot/`) with live reload at localhost:3000.
 - `just book-strict`: Builds the vault and fails on any missing document.
-- `just docs`: Generates derived documents via `tomet export .` and formats them.
-- `just docs-check`: Verifies `tomet check .`, `tomet format --check .`, `tomet export --check .`, and `twrit check .`.
+- `just docs`: Generates derived documents via `tomet-convert .` and formats them.
+- `just docs-check`: Verifies `tomet check .`, `tomet format --check .`, `tomet-convert --check .`, and `twrit check .`.
 
 ## Task tracking & Workspaces
 
