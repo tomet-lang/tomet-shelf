@@ -22,13 +22,18 @@ tomet-shelf-search      = { path = "crates/tomet-shelf-headless-search" }
 tomet-shelf-serve       = { path = "crates/tomet-shelf-headless-serve" }
 
 #= Tomet
+cotomet = { git = "https://github.com/tomet-lang/tomet.git" }
 repo-dirs = { git = "https://github.com/tomet-lang/repo-dirs.git" }
 tomet = { git = "https://github.com/tomet-lang/tomet.git", features = [
   "deps",
-  "html",
   "links",
   "parser",
 ] }
+tomet-ast-parser          = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-convert-html        = { git = "https://github.com/tomet-lang/tomet-convert.git" }
+tomet-semantics           = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-spec                = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-validator-blueprint = { git = "https://github.com/tomet-lang/tomet.git" }
 
 #= Crates.io
 anyhow = "1.0"
@@ -48,7 +53,6 @@ regex = "1.11"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
 tokio = { version = "1.42", features = ["full"] }
-toml = "0.8"
 tower-http = "0.5.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }

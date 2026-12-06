@@ -1,12 +1,12 @@
 //! List marker processing: enhances `tomet-html`'s `<span class="tm-list-marker">`
-//! into Lucide SVG icons (for checkboxes and task markers) or clean badge pills (for
-//! timestamps, tags, and unmapped text).
+//! into SVG icons (for checkboxes and task markers), custom text/emoji markers, or
+//! clean badge pills (for timestamps, tags, and unmapped text).
 
 use regex::Regex;
 use std::sync::LazyLock;
 
 use crate::html::escape_html;
-use tomet_shelf_config::MarkersConfig;
+use tomet_shelf_config::{MarkerEntryConfig, MarkersConfig};
 use tomet_shelf_icons::IconRenderer;
 
 fn is_lucide_icon(name: &str, renderer: Option<&dyn IconRenderer>) -> bool {
@@ -23,9 +23,10 @@ static LI_MARKER_RE: LazyLock<Regex> = LazyLock::new(|| {
     // The trailing ` ?` swallows the one space `tomet-html` always emits
     // after `</span>` to separate the marker from the text that follows
     // it -- needed there as the plain-text default, but redundant once
-    // the marker becomes an icon or badge here: both `.tm-list-marker-icon`
-    // and `.tm-list-marker-badge` already carry their own `margin-right`
-    // (`60-content.css`), so keeping the literal space too doubles the gap.
+    // the marker becomes an icon, text marker, or badge here:
+    // `.tm-list-marker-icon`, `.tm-list-marker-text`, and `.tm-list-marker-badge`
+    // already carry their own `margin-right` (`60-content.css`), so keeping
+    // the literal space too doubles the gap.
     Regex::new(r#"(?s)<li([^>]*)>(\s*)<span class="tm-list-marker"([^>]*)>(.*?)</span> ?"#)
         .expect("valid regex for list item marker")
 });
@@ -38,6 +39,11 @@ enum ResolvedMarker {
         icon: String,
         color: Option<String>,
         pkg: String,
+        is_done: bool,
+    },
+    Text {
+        text: String,
+        color: Option<String>,
         is_done: bool,
     },
     Badge {
@@ -102,15 +108,29 @@ fn resolve_marker(
 
     let trimmed = raw_val.trim();
 
-    // 2. Custom definitions from shelf.toml ([ui.markers.custom])
+    // 2. Custom definitions from shelf.ctmt (ui.markers.custom)
     if let Some(entry) = config.custom.get(trimmed) {
         let is_done = trimmed.eq_ignore_ascii_case("x") || trimmed.eq_ignore_ascii_case("done");
-        let norm_icon = normalize_lucide_name(entry.icon());
-        return ResolvedMarker::Icon {
-            icon: norm_icon.to_string(),
-            color: entry.color().map(str::to_string),
-            pkg: entry.pkg().to_string(),
-            is_done,
+        return match entry {
+            MarkerEntryConfig::Icon { icon, color, pkg } => {
+                let pkg = pkg.as_deref().unwrap_or("lucide");
+                let icon_name = if pkg == "lucide" {
+                    normalize_lucide_name(icon)
+                } else {
+                    icon.as_str()
+                };
+                ResolvedMarker::Icon {
+                    icon: icon_name.to_string(),
+                    color: color.clone(),
+                    pkg: pkg.to_string(),
+                    is_done,
+                }
+            }
+            MarkerEntryConfig::Text { text, color } => ResolvedMarker::Text {
+                text: text.clone(),
+                color: color.clone(),
+                is_done,
+            },
         };
     }
 
@@ -239,8 +259,72 @@ fn add_class_to_attrs(attrs: &str, new_class: &str) -> String {
     }
 }
 
+fn format_marker_attr(raw_val: &str) -> String {
+    if raw_val.is_empty() {
+        String::new()
+    } else {
+        format!(" data-marker=\"{}\"", escape_html(raw_val))
+    }
+}
+
+fn task_li_attrs(li_attrs: &str, is_done: bool, strikethrough: bool) -> String {
+    let mut li_classes = vec!["tm-task-item"];
+    if is_done {
+        li_classes.push("tm-task-done");
+        if strikethrough {
+            li_classes.push("tm-strikethrough");
+        }
+    }
+    add_class_to_attrs(li_attrs, &li_classes.join(" "))
+}
+
+fn format_task_marker_span(
+    marker_class: &str,
+    raw_val: &str,
+    color: Option<&str>,
+    is_done: bool,
+    inner_html: &str,
+) -> String {
+    let done_marker_class = if is_done { " tm-marker-done" } else { "" };
+    let style_attr = match color {
+        Some(c) => format!(" style=\"--marker-color: {};\"", escape_html(c)),
+        None => String::new(),
+    };
+    let safe_marker_attr = format_marker_attr(raw_val);
+    format!(
+        "<span class=\"tm-list-marker {marker_class}{done_marker_class}\"{safe_marker_attr}{style_attr}>{inner_html}</span>"
+    )
+}
+
+fn render_icon_html(
+    icon: &str,
+    pkg: &str,
+    base_path: &str,
+    icon_renderer: Option<&dyn IconRenderer>,
+) -> String {
+    let fallback = || {
+        let safe_icon = escape_html(icon);
+        let safe_pkg = escape_html(pkg);
+        format!(
+            "<svg class=\"tm-doc-icon\" aria-hidden=\"true\"><use href=\"{base_path}/icons/{safe_pkg}.svg#{safe_icon}\"></use></svg>"
+        )
+    };
+
+    if let Some(renderer) = icon_renderer {
+        renderer
+            .render_marker(icon, pkg, base_path)
+            .unwrap_or_else(fallback)
+    } else if let Some(renderer) = tomet_shelf_icons::default_icon_renderer() {
+        renderer
+            .render_marker(icon, pkg, base_path)
+            .unwrap_or_else(fallback)
+    } else {
+        fallback()
+    }
+}
+
 /// Enhances list markers in the rendered HTML:
-/// - Replaces checkbox/icon markers with Lucide SVGs (if `config.enable` is true)
+/// - Replaces checkbox/icon markers with SVG icons or custom text markers (if `config.enable` is true)
 /// - Replaces raw bracketed text markers `[xxx]` with pill badges
 /// - Injects task item classes onto enclosing `<li>`s
 pub fn enhance_list_markers(
@@ -266,54 +350,36 @@ pub fn enhance_list_markers(
                     pkg,
                     is_done,
                 } => {
-                    let mut li_classes = vec!["tm-task-item"];
-                    if is_done {
-                        li_classes.push("tm-task-done");
-                        if config.strikethrough {
-                            li_classes.push("tm-strikethrough");
-                        }
-                    }
-                    let new_li_attrs = add_class_to_attrs(li_attrs, &li_classes.join(" "));
-
-                    let done_marker_class = if is_done { " tm-marker-done" } else { "" };
-                    let style_attr = match color {
-                        Some(ref c) => format!(" style=\"--marker-color: {c};\""),
-                        None => String::new(),
-                    };
-
-                    let safe_icon = escape_html(&icon);
-                    let safe_pkg = escape_html(&pkg);
-                    let safe_marker_attr = if !raw_val.is_empty() {
-                        format!(" data-marker=\"{}\"", escape_html(raw_val))
-                    } else {
-                        String::new()
-                    };
-
-                    let icon_html = if let Some(renderer) = icon_renderer {
-                        renderer.render_marker(&icon, &pkg, base_path).unwrap_or_else(|| {
-                            format!("<svg class=\"tm-doc-icon\" aria-hidden=\"true\"><use href=\"{base_path}/icons/{safe_pkg}.svg#{safe_icon}\"></use></svg>")
-                        })
-                    } else if let Some(renderer) = tomet_shelf_icons::default_icon_renderer() {
-                        renderer.render_marker(&icon, &pkg, base_path).unwrap_or_else(|| {
-                            format!("<svg class=\"tm-doc-icon\" aria-hidden=\"true\"><use href=\"{base_path}/icons/{safe_pkg}.svg#{safe_icon}\"></use></svg>")
-                        })
-                    } else {
-                        format!(
-                            "<svg class=\"tm-doc-icon\" aria-hidden=\"true\"><use href=\"{base_path}/icons/{safe_pkg}.svg#{safe_icon}\"></use></svg>"
-                        )
-                    };
-
-                    format!(
-                        "<li{new_li_attrs}>{ws}<span class=\"tm-list-marker tm-list-marker-icon{done_marker_class}\"{safe_marker_attr}{style_attr}>{icon_html}</span>"
-                    )
+                    let new_li_attrs = task_li_attrs(li_attrs, is_done, config.strikethrough);
+                    let icon_html = render_icon_html(&icon, &pkg, base_path, icon_renderer);
+                    let span = format_task_marker_span(
+                        "tm-list-marker-icon",
+                        raw_val,
+                        color.as_deref(),
+                        is_done,
+                        &icon_html,
+                    );
+                    format!("<li{new_li_attrs}>{ws}{span}")
+                }
+                ResolvedMarker::Text {
+                    text,
+                    color,
+                    is_done,
+                } => {
+                    let new_li_attrs = task_li_attrs(li_attrs, is_done, config.strikethrough);
+                    let safe_text = escape_html(&text);
+                    let span = format_task_marker_span(
+                        "tm-list-marker-text",
+                        raw_val,
+                        color.as_deref(),
+                        is_done,
+                        &safe_text,
+                    );
+                    format!("<li{new_li_attrs}>{ws}{span}")
                 }
                 ResolvedMarker::Badge { html } => {
                     let new_li_attrs = add_class_to_attrs(li_attrs, "tm-list-item-with-badge");
-                    let safe_marker_attr = if !raw_val.is_empty() {
-                        format!(" data-marker=\"{}\"", escape_html(raw_val))
-                    } else {
-                        String::new()
-                    };
+                    let safe_marker_attr = format_marker_attr(raw_val);
 
                     format!(
                         "<li{new_li_attrs}>{ws}<span class=\"tm-list-marker tm-list-marker-badge\"{safe_marker_attr}>{html}</span>"
@@ -472,10 +538,18 @@ mod tests {
         let mut custom = HashMap::new();
         custom.insert(
             "fire".to_string(),
-            MarkerEntryConfig::Detailed {
+            MarkerEntryConfig::Icon {
                 icon: "flame".to_string(),
                 color: Some("#f97316".to_string()),
                 pkg: None,
+            },
+        );
+        custom.insert(
+            "gh".to_string(),
+            MarkerEntryConfig::Icon {
+                icon: "github".to_string(),
+                color: None,
+                pkg: Some("simple".to_string()),
             },
         );
         let config = MarkersConfig {
@@ -483,17 +557,67 @@ mod tests {
             strikethrough: true,
             custom,
         };
-        let html = "<ul>\n<li><span class=\"tm-list-marker\" data-marker=\"fire\">[fire]</span> fire item</li>\n</ul>";
+        let html = "<ul>\n<li><span class=\"tm-list-marker\" data-marker=\"fire\">[fire]</span> fire item</li>\n<li><span class=\"tm-list-marker\" data-marker=\"gh\">[gh]</span> repo</li>\n</ul>";
         let out = enhance(html, &config);
 
         assert!(out.contains("<use href=\"/icons/lucide.svg#flame\"></use>"));
         assert!(out.contains("style=\"--marker-color: #f97316;\""));
+        assert!(out.contains("<use href=\"/icons/simple.svg#github\"></use>"));
+    }
+
+    #[test]
+    fn custom_text_markers_render_plain_and_colored_with_escaping() {
+        let mut custom = HashMap::new();
+        custom.insert(
+            "hot".to_string(),
+            MarkerEntryConfig::Text {
+                text: "💫".to_string(),
+                color: None,
+            },
+        );
+        custom.insert(
+            "warn".to_string(),
+            MarkerEntryConfig::Text {
+                text: "!".to_string(),
+                color: Some("#ef4444".to_string()),
+            },
+        );
+        custom.insert(
+            "escaped".to_string(),
+            MarkerEntryConfig::Text {
+                text: "<&>".to_string(),
+                color: None,
+            },
+        );
+        let config = MarkersConfig {
+            enable: true,
+            strikethrough: true,
+            custom,
+        };
+        let html = concat!(
+            "<ul>\n",
+            "<li><span class=\"tm-list-marker\" data-marker=\"hot\">[hot]</span> trending</li>\n",
+            "<li><span class=\"tm-list-marker\" data-marker=\"warn\">[warn]</span> warning</li>\n",
+            "<li><span class=\"tm-list-marker\" data-marker=\"escaped\">[escaped]</span> safe</li>\n",
+            "</ul>",
+        );
+        let out = enhance(html, &config);
+
+        assert!(out.contains(
+            "<li class=\"tm-task-item\"><span class=\"tm-list-marker tm-list-marker-text\" data-marker=\"hot\">💫</span>trending</li>"
+        ));
+        assert!(out.contains(
+            "<li class=\"tm-task-item\"><span class=\"tm-list-marker tm-list-marker-text\" data-marker=\"warn\" style=\"--marker-color: #ef4444;\">!</span>warning</li>"
+        ));
+        assert!(out.contains(
+            "<li class=\"tm-task-item\"><span class=\"tm-list-marker tm-list-marker-text\" data-marker=\"escaped\">&lt;&amp;&gt;</span>safe</li>"
+        ));
     }
 
     /// `tomet-html` always emits one literal space after `</span>` to
     /// separate the marker from the text that follows -- needed there as
     /// the plain-text default, but redundant once the marker becomes an
-    /// icon or badge here, since both already carry their own
+    /// icon, text marker, or badge here, since all three already carry their own
     /// `margin-right` in `60-content.css`. Keeping the space too would
     /// double the visual gap.
     #[test]
@@ -501,7 +625,7 @@ mod tests {
         let mut custom = HashMap::new();
         custom.insert(
             "idea".to_string(),
-            MarkerEntryConfig::Detailed {
+            MarkerEntryConfig::Icon {
                 icon: "lightbulb".to_string(),
                 color: Some("#ffee00".to_string()),
                 pkg: None,

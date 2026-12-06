@@ -1,0 +1,50 @@
+::kind(blueprint)
+::blueprint(shelf)
+
+book {
+  title: <$string(optional: true)>
+  description: <$enum(string, none, optional: true)>
+  lang: <$string(optional: true)>
+  dest: <$string(optional: true)>
+}
+build {
+  exclude: <$list(string, optional: true)>
+  kinds: <$list(string, optional: true)>
+  search: <$enum("native", "pagefind", "none", none, optional: true)>
+  base_path: <$enum(string, none, optional: true)>
+  base: <$enum(string, none, optional: true)>
+  url_prefix: <$string(optional: true)>
+  asset_prefix: <$string(optional: true)>
+  routing: <$enum("hierarchical", "flat", "id", optional: true)>
+  on_collision: <$enum("error", "disambiguate", optional: true)>
+  config_path: <$enum(string, none, optional: true)>
+}
+ui {
+  rail_title: <$enum(string, none, optional: true)>
+  default_view: <$string(optional: true)>
+  custom_css: <$list(string, optional: true)>
+  hero_chips: <$enum((enum((key: string, label: enum(string, none, optional: true), format: enum(string, none, optional: true)), (string, label: enum(string, none, optional: true), format: enum(string, none, optional: true)), (string, enum(string, none, optional: true), format: enum(string, none, optional: true)), (string, enum(string, none, optional: true), enum(string, none, optional: true))),), optional: true)>
+  infobox {
+    enable: <$bool(optional: true)>
+    exclude_keys: <$list(string, optional: true)>
+    labels {
+      <$string(optional: true)>: <$string>
+    }
+  }
+  strings {
+    <$string(optional: true)>: <$string>
+  }
+  markers {
+    enable: <$bool(optional: true)>
+    strikethrough: <$bool(optional: true)>
+    custom {
+      <$string(optional: true)>: <$enum(string, shelf.icon, shelf.text)>
+    }
+  }
+  links {
+    external_icons: <$bool(optional: true)>
+    note_icons: <$bool(optional: true)>
+    internal_icons: <$bool(optional: true)>
+    favicon_service: <$enum("google", "duckduckgo", "none", none, optional: true)>
+  }
+}

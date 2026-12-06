@@ -3,14 +3,14 @@
 //! Tomet resolves this element but deliberately never draws it, by design: an
 //! external renderer is meant to implement the notation. This module connects
 //! the element to [`IconRenderer`] (wired in as a
-//! `tomet_html::RenderOptions::custom_element` hook).
+//! `tomet_convert_html::RenderOptions::custom_element` hook).
 //!
 //! If no [`IconRenderer`] is configured or an unknown icon is requested,
 //! a visible placeholder is rendered so typos in documents are visible.
 
 use std::sync::Arc;
 use tomet::ast::Value;
-use tomet::html::{CustomElementCtx, CustomElementRenderer};
+use tomet_convert_html::{CustomElementCtx, CustomElementRenderer};
 use tomet_shelf_icons::{IconRenderer, IconRequest};
 
 use crate::html::escape_html;

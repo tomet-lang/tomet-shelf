@@ -261,14 +261,22 @@ article li.tm-list-item-with-badge > ol {
   padding-inline-start: 2.25em;
 }
 
-.tm-list-marker-icon {
+.tm-list-marker-icon,
+.tm-list-marker-text {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  vertical-align: -0.18em;
   margin-right: 0.35em;
   color: var(--marker-color, currentColor);
   line-height: 1;
+}
+
+.tm-list-marker-icon {
+  vertical-align: -0.18em;
+}
+
+.tm-list-marker-text {
+  font-weight: 600;
 }
 
 .tm-list-marker-icon .tm-doc-icon {

@@ -47,7 +47,7 @@ pub enum Commands {
         port: u16,
     },
 
-    /// Initialize a new shelf.toml configuration in the directory
+    /// Initialize a new shelf.ctmt configuration in the directory
     Init {
         /// Directory to initialize in
         #[arg(default_value = ".")]

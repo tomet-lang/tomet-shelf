@@ -1,0 +1,39 @@
+::kind(vocabulary)
+::vocabulary(shelf, version: "0.1.0")
+::constructor(
+  icon {
+    about: | An icon marker from an icon package for `ui.markers.custom`.
+    args {
+      icon {
+        type:       string
+        positional: true
+        required:   true
+        about:      | Icon name in the package (e.g. `flame`, `star`).
+      }
+      color {
+        type: string
+        about: | Optional CSS color for the marker (e.g. `"#f97316"`).
+      }
+      pkg {
+        type:    string
+        default: lucide
+        about:   | Icon package name.
+      }
+    }
+  }
+  text {
+    about: | A text or emoji marker with an optional CSS color for `ui.markers.custom`.
+    args {
+      text {
+        type:       string
+        positional: true
+        required:   true
+        about:      | Marker text or emoji (e.g. `"!"`, `"WIP"`).
+      }
+      color {
+        type: string
+        about: | Optional CSS color for the marker (e.g. `"#ef4444"`).
+      }
+    }
+  }
+)

@@ -259,7 +259,7 @@ pub fn process_parsed_document_with_custom_element(
     workspace_cfg_declarations: &[tomet::ast::Declaration],
     unpublished: &HashSet<String>,
     route_table: Option<&RouteTable>,
-    custom_element: Option<tomet::html::CustomElementRenderer>,
+    custom_element: Option<tomet_convert_html::CustomElementRenderer>,
 ) -> Result<ProcessedDoc> {
     // 1. Bring in the vault-wide config (e.g. vault.config.tmt)
     inject_workspace_config_declarations(&mut doc, workspace_cfg_declarations);
@@ -320,7 +320,7 @@ pub fn process_parsed_document_with_custom_element(
     let meta_json = raw_meta.as_ref().map(tomet::semantics::value_to_json);
 
     // 5. Render, and take the heading outline the renderer reports
-    let render_opts = tomet::html::RenderOptions {
+    let render_opts = tomet_convert_html::RenderOptions {
         number_headings: true,
         auto_slug_headings: true,
         lang: Some(config.book.lang.clone()),
@@ -328,7 +328,8 @@ pub fn process_parsed_document_with_custom_element(
         ..Default::default()
     };
     let bindings = vault.bindings(&doc);
-    let (body_html, outline) = tomet::html::render_body_with_outline(&doc, &bindings, &render_opts);
+    let (body_html, outline) =
+        tomet_convert_html::render_body_with_outline(&doc, &bindings, &render_opts);
 
     // 6. Table of contents, title, and the sticky-tab tree
     let (first_h1, mut toc) = toc_from_outline(&outline);

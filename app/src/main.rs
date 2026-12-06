@@ -69,38 +69,7 @@ async fn main() -> Result<()> {
                     .to_string()
             });
 
-            let template = format!(
-                r#"[book]
-title = "{book_title}"
-lang = "ja"
-src = "."
-dest = "dist"
-
-[ui]
-rail_title = "{book_title}"
-default_view = "book"
-
-[[ui.hero_chips]]
-key = "parent"
-label = "所属"
-
-[[ui.hero_chips]]
-key = "type.list-a"
-label = "ファン"
-
-[[ui.hero_chips]]
-key = "type.element-a"
-
-[[ui.hero_chips]]
-key = "birth"
-format = "birthday"
-
-[build]
-exclude = [
-  "00-09 System/01 Apps"
-]
-"#
-            );
+            let template = build_init_template(&book_title);
 
             if let Some(parent) = target_file.parent() {
                 fs::create_dir_all(parent)?;
@@ -113,6 +82,38 @@ exclude = [
     Ok(())
 }
 
+fn build_init_template(book_title: &str) -> String {
+    let escaped_title = book_title.replace('\\', "\\\\").replace('"', "\\\"");
+    format!(
+        r#"::kind(shelf)
+
+book {{
+  title: "{escaped_title}"
+  lang:  ja
+  dest:  dist
+}}
+
+ui {{
+  rail_title:   "{escaped_title}"
+  default_view: book
+
+  hero_chips: (
+    (parent, label: "所属")
+    (type.list-a, label: "ファン")
+    (type.element-a)
+    (birth, format: "birthday")
+  )
+}}
+
+build {{
+  exclude: (
+    "00-09 System/01 Apps"
+  )
+}}
+"#
+    )
+}
+
 fn resolve_build_paths(
     dir: &std::path::Path,
     dest: Option<std::path::PathBuf>,
@@ -123,4 +124,27 @@ fn resolve_build_paths(
         .context("Failed to find source directory")?;
     let out_dir = dest.unwrap_or_else(|| src_dir.join(&config.book.dest));
     Ok((src_dir, out_dir, config))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn init_template_parses_as_valid_shelf_ctmt() {
+        let template = build_init_template(r#"My "Book""#);
+        let cfg = BookConfig::load_from_str(&template).unwrap();
+        assert_eq!(cfg.book.title, r#"My "Book""#);
+        assert_eq!(cfg.book.lang, "ja");
+        assert_eq!(cfg.book.dest, PathBuf::from("dist"));
+        assert_eq!(cfg.ui.rail_title.as_deref(), Some(r#"My "Book""#));
+        assert_eq!(cfg.ui.default_view, "book");
+        assert_eq!(cfg.ui.hero_chips.len(), 4);
+        assert_eq!(cfg.ui.hero_chips[0].key, "parent");
+        assert_eq!(cfg.ui.hero_chips[0].label.as_deref(), Some("所属"));
+        assert_eq!(cfg.ui.hero_chips[2].key, "type.element-a");
+        assert_eq!(cfg.ui.hero_chips[3].format.as_deref(), Some("birthday"));
+        assert_eq!(cfg.build.exclude, vec!["00-09 System/01 Apps"]);
+    }
 }

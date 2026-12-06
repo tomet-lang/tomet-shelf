@@ -11,7 +11,8 @@ tomet-shelf-route  = { workspace = true }
 tomet-shelf-search = { workspace = true }
 
 #= Tomet
-tomet = { workspace = true }
+tomet              = { workspace = true }
+tomet-convert-html = { workspace = true }
 
 #= Crates.io
 anyhow               = { workspace = true }

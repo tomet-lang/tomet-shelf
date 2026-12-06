@@ -4,6 +4,38 @@
 
 =[tomet-shelf-config]
 
+Configuration data types and cotomet parser for `shelf.ctmt`.
+
+==[Module spec]
+
+Cotomet blueprint specification and renderer for `shelf.ctmt`.
+
+Models the exact \[`crate::BookConfig`\] schema using `tomet-spec` so that
+`tmtroot/schema/shelf@0.1.0.blueprint.ctmt` stays in lockstep with the Rust
+configuration types.
+
+===[Functions]
+
+====[fn blueprint_spec]
+
+Returns the cotomet blueprint schema (`shelf@0.1.0.blueprint.ctmt`) for `shelf.ctmt`.
+
+Reflects the exact configuration schema accepted by \[`crate::BookConfig`\]:
+
+- `book`: metadata (`title`, `description`, `lang`, `dest`)
+- `build`: output & indexing (`exclude`, `kinds`, `search`, `base_path`/`base`,
+
+`url_prefix`, `asset_prefix`, `routing`, `on_collision`, `config_path`)
+
+- `ui`: UI presentation (`rail_title`, `default_view`, `custom_css`, `hero_chips`,
+
+`infobox`, `strings`, `markers`, `links`), where `ui.markers.custom` accepts
+`<$enum(string, shelf.icon, shelf.text)>`
+
+====[fn render_blueprint]
+
+Renders the complete formatted `shelf@0.1.0.blueprint.ctmt` schema string.
+
 ==[Module lang]
 
 ===[Functions]
@@ -33,6 +65,15 @@ Returns true if the given language code represents English (e.g. "en", "en-US").
 ==[Enums]
 
 ===[enum MarkerEntryConfig]
+
+Custom list marker definition in `ui.markers.custom`.
+
+Supports `icon(...)` / `shelf.icon(...)` calls, `text(...)` / `shelf.text(...)`
+calls, and plain text scalars:
+
+- `fire: icon(flame)` / `shelf.icon(flame, color: "#f97316", pkg: lucide)`
+- `hot: "💫"` / `wip: "WIP"`
+- `warn: text("!", color: "#ef4444")` / `shelf.text("!")`
 
 ===[enum FaviconService]
 

@@ -218,7 +218,7 @@ impl RouteTable {
                     }
                     msg.push_str(
                         "\nHint: provide a unique '@meta{ slug: \"...\" }' in the conflicting files, \
-                         or configure 'on_collision = \"disambiguate\"' in shelf.toml.",
+                         or configure 'on_collision: disambiguate' in shelf.ctmt.",
                     );
                     anyhow::bail!(msg);
                 }

@@ -157,14 +157,14 @@ Incrementally processes the vault against the previous cache:
 
 Which `@kind`s the book publishes.
 
-`[build] exclude` drops documents by where they sit; this drops them by
+`build.exclude` drops documents by where they sit; this drops them by
 what they say they are. One ordered list does both an allow list and a
 deny list, the way `.gitignore` does:
 
-```toml
-`` kinds = ["*", "!config", "!index"]    # everything but these
-`` kinds = ["page", "unit"]              # only these
-`` kinds = ["*", "!deck.*", "deck.card"] # a namespace, minus one exception
+```ctmt
+`` kinds: ("*", "!config", "!index")    // everything but these
+`` kinds: ("page", "unit")              // only these
+`` kinds: ("*", "!deck.*", "deck.card") // a namespace, minus one exception
 ```
 
 The borrowed half is the notation, not the difficulty: gitignore's sharp

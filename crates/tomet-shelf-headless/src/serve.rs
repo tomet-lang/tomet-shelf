@@ -62,7 +62,7 @@ impl TometDevHandler {
                 cfg
             }
             Err(e) => {
-                warn!("Failed to reload shelf.toml: {e}");
+                warn!("Failed to reload shelf.ctmt: {e}");
                 self.config.read().unwrap().clone()
             }
         };
@@ -519,7 +519,7 @@ fn config_paths_for_dir(src_dir: &Path) -> Vec<PathBuf> {
     if let Ok(preferred) = BookConfig::preferred_path_for_dir(src_dir) {
         candidates.push(preferred);
     }
-    candidates.push(src_dir.join("shelf.toml"));
+    candidates.push(src_dir.join("shelf.ctmt"));
 
     let mut normalized = Vec::new();
     for candidate in candidates {
@@ -594,7 +594,7 @@ fn plan_events(
             }
 
             let file_name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-            if file_name == "shelf.toml"
+            if file_name == "shelf.ctmt"
                 || crate::book::catalog::is_control_document(file_name)
                 || file_name.ends_with(".js")
                 || file_name.ends_with(".html")
@@ -756,23 +756,23 @@ mod tests {
 
     #[test]
     fn config_changes_force_a_full_rebuild() {
-        let plan = plan(&[modified(&["/vault/shelf.toml"])], "/vault", "/vault/dist");
+        let plan = plan(&[modified(&["/vault/shelf.ctmt"])], "/vault", "/vault/dist");
         assert!(plan.global);
     }
 
     #[test]
     fn dot_config_inside_src_dir_is_recognized_as_config_change() {
         let plan = plan(
-            &[modified(&["/vault/.config/shelf.toml"])],
+            &[modified(&["/vault/.config/shelf.ctmt"])],
             "/vault",
             "/vault/dist",
         );
         assert!(
             plan.global,
-            ".config/shelf.toml inside src_dir must not be dropped by dot-prefix ignore rule"
+            ".config/shelf.ctmt inside src_dir must not be dropped by dot-prefix ignore rule"
         );
 
-        let unrelated_dotfile = plan_batch(&[modified(&["/vault/.config/other.toml"])]);
+        let unrelated_dotfile = plan_batch(&[modified(&["/vault/.config/other.ctmt"])]);
         assert!(
             unrelated_dotfile.is_empty(),
             "other dotfiles under .config/ should still be ignored"
@@ -798,8 +798,8 @@ mod tests {
         std::fs::create_dir_all(&dot_config).unwrap();
         std::fs::create_dir_all(&tmtroot).unwrap();
 
-        let repo_cfg = dot_config.join("shelf.toml");
-        std::fs::write(&repo_cfg, "[book]\ntitle = \"Repo Config\"\n").unwrap();
+        let repo_cfg = dot_config.join("shelf.ctmt");
+        std::fs::write(&repo_cfg, "book {\n  title: \"Repo Config\"\n}\n").unwrap();
 
         let config_paths = config_paths_for_dir(&tmtroot);
         let extra_watch = extra_watch_paths_for_dir(&tmtroot, &config_paths);
@@ -819,7 +819,7 @@ mod tests {
         );
         assert!(
             rebuild.global,
-            "<repo_root>/.config/shelf.toml must trigger a global rebuild"
+            "<repo_root>/.config/shelf.ctmt must trigger a global rebuild"
         );
 
         let _ = std::fs::remove_dir_all(&repo_root);
@@ -1110,15 +1110,17 @@ mod ssr_tests {
         )
         .unwrap();
 
-        // Initial shelf.toml with a custom UI string override
+        // Initial shelf.ctmt with a custom UI string override
         fs::write(
-            src.join("shelf.toml"),
+            src.join("shelf.ctmt"),
             r#"
-[book]
-title = "Original Title"
+book {
+  title: "Original Title"
+}
 
-[ui.strings]
-"panel.toc" = "Initial Contents Label"
+ui.strings {
+  "panel.toc": "Initial Contents Label"
+}
 "#,
         )
         .unwrap();
@@ -1141,23 +1143,25 @@ title = "Original Title"
         assert!(body_str.contains("Initial Contents Label"));
         assert!(!body_str.contains("Hot Reloaded Contents Label"));
 
-        // 2. Modify shelf.toml
+        // 2. Modify shelf.ctmt
         fs::write(
-            src.join("shelf.toml"),
+            src.join("shelf.ctmt"),
             r#"
-[book]
-title = "Updated Title"
+book {
+  title: "Updated Title"
+}
 
-[ui.strings]
-"panel.toc" = "Hot Reloaded Contents Label"
+ui.strings {
+  "panel.toc": "Hot Reloaded Contents Label"
+}
 "#,
         )
         .unwrap();
 
-        // 3. Send file modification event for shelf.toml
+        // 3. Send file modification event for shelf.ctmt
         let ev = notify::Event {
             kind: notify::EventKind::Modify(ModifyKind::Data(DataChange::Content)),
-            paths: vec![src.join("shelf.toml")],
+            paths: vec![src.join("shelf.ctmt")],
             attrs: Default::default(),
         };
         let signals = handler.on_events(&[ev]);

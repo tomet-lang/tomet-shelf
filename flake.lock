@@ -133,6 +133,21 @@
     },
     "crane_8": {
       "locked": {
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "crane_9": {
+      "locked": {
         "lastModified": 1794962885,
         "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
         "owner": "ipetkov",
@@ -308,6 +323,7 @@
     "fenix_7": {
       "inputs": {
         "nixpkgs": [
+          "tomet",
           "tomet-convert",
           "nixpkgs"
         ],
@@ -330,10 +346,32 @@
     "fenix_8": {
       "inputs": {
         "nixpkgs": [
-          "twrit",
+          "tomet-convert",
           "nixpkgs"
         ],
         "rust-analyzer-src": "rust-analyzer-src_8"
+      },
+      "locked": {
+        "lastModified": 1796280232,
+        "narHash": "sha256-rghpZoX1QzyTLvqeTvpV+Jd/3SrFhipPjMGkPeqfRlI=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "188b3e721ce8385991be5e9f69f7f47b3ca4e8c2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
+    "fenix_9": {
+      "inputs": {
+        "nixpkgs": [
+          "twrit",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src_9"
       },
       "locked": {
         "lastModified": 1795015517,
@@ -480,6 +518,24 @@
         "nixpkgs-lib": "nixpkgs-lib_8"
       },
       "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_9": {
+      "inputs": {
+        "nixpkgs-lib": "nixpkgs-lib_9"
+      },
+      "locked": {
         "lastModified": 1793576659,
         "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
         "owner": "hercules-ci",
@@ -616,6 +672,21 @@
     },
     "nixpkgs-lib_8": {
       "locked": {
+        "lastModified": 1795928076,
+        "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "type": "github"
+      }
+    },
+    "nixpkgs-lib_9": {
+      "locked": {
         "lastModified": 1793504054,
         "narHash": "sha256-ThkfL3D/FhCiZFc9+3BtxwuMmpuK+/bGtXCSo1+yVew=",
         "owner": "nix-community",
@@ -727,6 +798,22 @@
     },
     "nixpkgs_8": {
       "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_9": {
+      "locked": {
         "lastModified": 1794890597,
         "narHash": "sha256-lME2lHoDHAaSHP3/okgiVoJ0icVEvsQH8LeU3We7tcc=",
         "owner": "NixOS",
@@ -751,8 +838,8 @@
         "nixpkgs": "nixpkgs_4",
         "sisho": "sisho",
         "tomet": "tomet",
-        "tomet-convert": "tomet-convert_2",
-        "treefmt-nix": "treefmt-nix_7",
+        "tomet-convert": "tomet-convert_3",
+        "treefmt-nix": "treefmt-nix_8",
         "twrit": "twrit"
       }
     },
@@ -878,6 +965,23 @@
     "rust-analyzer-src_8": {
       "flake": false,
       "locked": {
+        "lastModified": 1796251981,
+        "narHash": "sha256-oO9ay570Gi9leAKeCirVCWvhBE4lWFN2e7TeRVXUTrM=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "c70bd53da4336574a88eabd0ad7e35bc63e43b96",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
+      }
+    },
+    "rust-analyzer-src_9": {
+      "flake": false,
+      "locked": {
         "lastModified": 1794935100,
         "narHash": "sha256-5KrGEWd+RmBkwHmBScKmAUwIpQzdbR1BnAzL6QkSgC4=",
         "owner": "rust-lang",
@@ -927,16 +1031,17 @@
         "flake-parts": "flake-parts_6",
         "nixpkgs": "nixpkgs_6",
         "sisho": [],
+        "tomet-convert": "tomet-convert_2",
         "tomet-shelf": [],
-        "treefmt-nix": "treefmt-nix_5",
+        "treefmt-nix": "treefmt-nix_6",
         "twrit": []
       },
       "locked": {
-        "lastModified": 1795248308,
-        "narHash": "sha256-WrqtlGYjqydYoWqTUvjFDgoZofe7PqCdQQj9KBQcx3A=",
+        "lastModified": 1796587351,
+        "narHash": "sha256-EP2BeUJlUxaMhjzNfsyLofg4ZYNw47HlEUgEzkXCBCg=",
         "owner": "tomet-lang",
         "repo": "tomet",
-        "rev": "115afe91bcb54f772f2a830dcf95a1bf119c82fc",
+        "rev": "5197b3bd3a903508d6538e910572fb22bc7462d0",
         "type": "github"
       },
       "original": {
@@ -981,14 +1086,48 @@
     },
     "tomet-convert_2": {
       "inputs": {
-        "catasto": [],
+        "catasto": [
+          "tomet"
+        ],
         "crane": "crane_7",
         "fenix": "fenix_7",
         "flake-parts": "flake-parts_7",
         "nixpkgs": "nixpkgs_7",
+        "sisho": [
+          "tomet"
+        ],
+        "tomet": [
+          "tomet"
+        ],
+        "treefmt-nix": "treefmt-nix_5",
+        "twrit": [
+          "tomet"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796327080,
+        "narHash": "sha256-Pp5fFJCCCADR76W8Hs5TmzLEScZtftTOGah+i8+CQUk=",
+        "owner": "tomet-lang",
+        "repo": "tomet-convert",
+        "rev": "98579f54697716a9758f4014394d4177daeb40c2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tomet-lang",
+        "repo": "tomet-convert",
+        "type": "github"
+      }
+    },
+    "tomet-convert_3": {
+      "inputs": {
+        "catasto": [],
+        "crane": "crane_8",
+        "fenix": "fenix_8",
+        "flake-parts": "flake-parts_8",
+        "nixpkgs": "nixpkgs_8",
         "sisho": [],
         "tomet": [],
-        "treefmt-nix": "treefmt-nix_6",
+        "treefmt-nix": "treefmt-nix_7",
         "twrit": []
       },
       "locked": {
@@ -1094,6 +1233,28 @@
       "inputs": {
         "nixpkgs": [
           "tomet",
+          "tomet-convert",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796276933,
+        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "treefmt-nix_6": {
+      "inputs": {
+        "nixpkgs": [
+          "tomet",
           "nixpkgs"
         ]
       },
@@ -1111,7 +1272,7 @@
         "type": "github"
       }
     },
-    "treefmt-nix_6": {
+    "treefmt-nix_7": {
       "inputs": {
         "nixpkgs": [
           "tomet-convert",
@@ -1132,7 +1293,7 @@
         "type": "github"
       }
     },
-    "treefmt-nix_7": {
+    "treefmt-nix_8": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
@@ -1152,7 +1313,7 @@
         "type": "github"
       }
     },
-    "treefmt-nix_8": {
+    "treefmt-nix_9": {
       "inputs": {
         "nixpkgs": [
           "twrit",
@@ -1176,14 +1337,14 @@
     "twrit": {
       "inputs": {
         "catasto": [],
-        "crane": "crane_8",
-        "fenix": "fenix_8",
-        "flake-parts": "flake-parts_8",
-        "nixpkgs": "nixpkgs_8",
+        "crane": "crane_9",
+        "fenix": "fenix_9",
+        "flake-parts": "flake-parts_9",
+        "nixpkgs": "nixpkgs_9",
         "sisho": [],
         "tomet": [],
         "tomet-shelf": [],
-        "treefmt-nix": "treefmt-nix_8"
+        "treefmt-nix": "treefmt-nix_9"
       },
       "locked": {
         "lastModified": 1795032779,

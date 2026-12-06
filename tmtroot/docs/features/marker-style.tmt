@@ -10,15 +10,21 @@
 - ("12:01") タイムスタンプ
 - (v1.0) バージョンタグ
 
-==[ 有効化設定（shelf.toml） ]
+==[ 有効化設定（shelf.ctmt） ]
 
-```toml
-`` [ui.markers]
-`` enable = true
-`` strikethrough = true
+`ui.markers.custom` スコープでは `icon(...)`（アイコン名・任意の `color` / `pkg`）、プレーン文字列（絵文字やテキスト）、`text(..., color: ...)`（色付きテキスト）を定義できます。
+
+```ctmt
+`` ui.markers {
+``   enable:        true
+``   strikethrough: true
 ``
-`` [ui.markers.custom]
-`` fire = { icon = "flame", color = "#f97316" }
+``   custom {
+``     fire: icon(flame, color: "#f97316")
+``     hot:  "💫"
+``     warn: text("!", color: "#ef4444")
+``   }
+`` }
 ```
 
 ==[ 有効化時のチェックボックス・アイコン ]

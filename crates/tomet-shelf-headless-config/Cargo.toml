@@ -7,9 +7,16 @@ description            = "Configuration data types and parser for tomet-shelf"
 
 [dependencies]
 #= Tomet
-repo-dirs = { workspace = true }
+cotomet    = { workspace = true }
+repo-dirs  = { workspace = true }
+tomet-spec = { workspace = true }
 
 #= Crates.io
 anyhow = { workspace = true }
 serde  = { workspace = true }
-toml   = { workspace = true }
+
+[dev-dependencies]
+#= Tomet
+tomet-ast-parser          = { workspace = true }
+tomet-semantics           = { workspace = true }
+tomet-validator-blueprint = { workspace = true }

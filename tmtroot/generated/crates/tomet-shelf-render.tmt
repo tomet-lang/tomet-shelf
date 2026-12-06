@@ -33,7 +33,7 @@ Renders `@doc.icon("name", pkg:"lucide")` via a pluggable \[`IconRenderer`\].
 Tomet resolves this element but deliberately never draws it, by design: an
 external renderer is meant to implement the notation. This module connects
 the element to \[`IconRenderer`\] (wired in as a
-`tomet_html::RenderOptions::custom_element` hook).
+`tomet_convert_html::RenderOptions::custom_element` hook).
 
 If no \[`IconRenderer`\] is configured or an unknown icon is requested,
 a visible placeholder is rendered so typos in documents are visible.
@@ -101,8 +101,8 @@ Enhances internal links in rendered HTML by inserting the target note's icon pre
 ==[Module marker]
 
 List marker processing: enhances `tomet-html`'s `<span class="tm-list-marker">`
-into Lucide SVG icons (for checkboxes and task markers) or clean badge pills (for
-timestamps, tags, and unmapped text).
+into SVG icons (for checkboxes and task markers), custom text/emoji markers, or
+clean badge pills (for timestamps, tags, and unmapped text).
 
 ===[Functions]
 
@@ -110,7 +110,7 @@ timestamps, tags, and unmapped text).
 
 Enhances list markers in the rendered HTML:
 
-- Replaces checkbox/icon markers with Lucide SVGs (if `config.enable` is true)
+- Replaces checkbox/icon markers with SVG icons or custom text markers (if `config.enable` is true)
 - Replaces raw bracketed text markers `[xxx]` with pill badges
 - Injects task item classes onto enclosing `<li>`s
 
