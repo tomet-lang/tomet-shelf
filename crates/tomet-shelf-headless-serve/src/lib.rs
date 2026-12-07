@@ -110,10 +110,7 @@ where
 
         for extra_path in watcher_handler.extra_watch_paths() {
             if let Err(e) = watcher.watch(&extra_path, RecursiveMode::NonRecursive) {
-                warn!(
-                    "Failed to watch extra path {}: {e}",
-                    extra_path.display()
-                );
+                warn!("Failed to watch extra path {}: {e}", extra_path.display());
             } else {
                 info!("Watching {} for changes...", extra_path.display());
             }

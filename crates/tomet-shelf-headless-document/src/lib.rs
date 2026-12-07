@@ -56,8 +56,8 @@ pub struct ProcessedDoc {
 /// of a workspace-wide document.
 pub fn extract_workspace_config_declarations(
     workspace_cfg_src: &str,
-) -> Vec<tomet::ast::Declaration> {
-    let Ok(cfg_doc) = tomet::parse_file(workspace_cfg_src) else {
+) -> Vec<tomet::ast::Attribute> {
+    let Ok(cfg_doc) = tomet::parse_document(workspace_cfg_src) else {
         return Vec::new();
     };
 
@@ -75,8 +75,8 @@ pub fn extract_workspace_config_declarations(
 /// Prepend pre-parsed workspace-wide configuration declarations so shared macros and config
 /// are in scope.
 pub fn inject_workspace_config_declarations(
-    doc: &mut tomet::File,
-    prefix_decls: &[tomet::ast::Declaration],
+    doc: &mut tomet::Document,
+    prefix_decls: &[tomet::ast::Attribute],
 ) {
     if !prefix_decls.is_empty() {
         let mut new_header = prefix_decls.to_vec();
@@ -127,8 +127,8 @@ fn resolve_title(
 pub fn parse_tomet_document(
     source: &str,
     rel_path: &str,
-) -> Result<(tomet::ast::File, Option<String>)> {
-    let doc = tomet::parse_file(source)
+) -> Result<(tomet::ast::Document, Option<String>)> {
+    let doc = tomet::parse_document(source)
         .map_err(|e| anyhow::anyhow!("Failed to parse {rel_path}: {e}"))?;
     let kind = tomet::declaration::document_kind(&doc).map(|s| s.to_string());
     Ok((doc, kind))
@@ -158,7 +158,7 @@ pub fn process_tomet_document(
 
 #[allow(clippy::too_many_arguments)]
 pub fn process_parsed_document(
-    doc: tomet::ast::File,
+    doc: tomet::ast::Document,
     rel_path: &str,
     abs_path: Option<&Path>,
     config: &BookConfig,
@@ -185,12 +185,12 @@ pub fn process_parsed_document(
 /// Turn a parsed document into the page it becomes using pre-parsed workspace config declarations.
 #[allow(clippy::too_many_arguments)]
 pub fn process_parsed_document_with_declarations(
-    doc: tomet::ast::File,
+    doc: tomet::ast::Document,
     rel_path: &str,
     abs_path: Option<&Path>,
     config: &BookConfig,
     vault_index: &tomet::links::VaultLinkIndex,
-    workspace_cfg_declarations: &[tomet::ast::Declaration],
+    workspace_cfg_declarations: &[tomet::ast::Attribute],
     unpublished: &HashSet<String>,
     route_table: Option<&RouteTable>,
 ) -> Result<ProcessedDoc> {
@@ -251,12 +251,12 @@ impl tomet::transform::LinkCatalog for ShelfLinkCatalog<'_> {
 /// and an optional custom element renderer (e.g. for `@doc.icon`).
 #[allow(clippy::too_many_arguments)]
 pub fn process_parsed_document_with_custom_element(
-    mut doc: tomet::ast::File,
+    mut doc: tomet::ast::Document,
     rel_path: &str,
     abs_path: Option<&Path>,
     config: &BookConfig,
     vault_index: &tomet::links::VaultLinkIndex,
-    workspace_cfg_declarations: &[tomet::ast::Declaration],
+    workspace_cfg_declarations: &[tomet::ast::Attribute],
     unpublished: &HashSet<String>,
     route_table: Option<&RouteTable>,
     custom_element: Option<tomet_convert_html::CustomElementRenderer>,

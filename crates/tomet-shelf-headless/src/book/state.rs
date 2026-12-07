@@ -27,7 +27,7 @@ pub struct RenderContext<'a> {
     pub src_dir: &'a Path,
     pub vault_index: &'a tomet::links::VaultLinkIndex,
     pub workspace_cfg_src: Option<&'a str>,
-    pub workspace_cfg_declarations: &'a [tomet::ast::Declaration],
+    pub workspace_cfg_declarations: &'a [tomet::ast::Attribute],
     pub renderer: &'a dyn PageRenderer,
     /// The documents the last full build left out, so a page re-rendered on
     /// its own still shows links to them as broken.
@@ -68,7 +68,7 @@ impl VaultState {
     ) -> Result<Self> {
         let scanned = scan_vault(src_dir, config).context("Failed to scan vault")?;
 
-        let parsed: Vec<Result<(tomet::ast::File, Option<String>), DocFailure>> = scanned
+        let parsed: Vec<Result<(tomet::ast::Document, Option<String>), DocFailure>> = scanned
             .doc_files
             .par_iter()
             .map(|doc_file| {

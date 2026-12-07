@@ -23,7 +23,7 @@
 
 use std::path::Path;
 
-use tomet::ast::{Block, File, ListItem};
+use tomet::ast::{Block, Document, ListItem};
 use tomet::links::VaultLinkIndex;
 
 use super::document::strip_doc_extension;
@@ -80,7 +80,7 @@ pub fn parse_index_document(
     vault_root: Option<&Path>,
     route_table: Option<&crate::book::slug::RouteTable>,
 ) -> IndexOutline {
-    let Ok(mut doc) = tomet::parse_file(source) else {
+    let Ok(mut doc) = tomet::parse_document(source) else {
         return IndexOutline::default();
     };
 
@@ -183,7 +183,7 @@ fn collect_list_items(
 /// reuse `collect_links` rather than re-deriving which elements and which
 /// schemes count as a link.
 fn first_page_target(item: &ListItem) -> Option<String> {
-    let probe = File::new(Vec::new(), item.content.to_vec(), item.span);
+    let probe = Document::new(Vec::new(), item.content.to_vec(), item.span);
 
     tomet::links::collect_links(&probe)
         .into_iter()

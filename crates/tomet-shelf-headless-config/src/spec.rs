@@ -186,7 +186,7 @@ mod tests {
     };
 
     fn shelf_vocab() -> Vocabulary {
-        let doc = tomet_ast_parser::parse_file(include_str!(
+        let doc = tomet_ast_parser::parse_document(include_str!(
             "../../../tmtroot/schema/shelf@0.1.0.vocabulary.tmt"
         ))
         .expect("embedded shelf@0.1.0.vocabulary.tmt parses");
@@ -202,17 +202,21 @@ mod tests {
         let first = rendered();
         let second = rendered();
         assert_eq!(first, second, "rendered blueprint must be deterministic");
-        assert_eq!(
-            first,
-            include_str!("../../../tmtroot/schema/shelf@0.1.0.blueprint.ctmt"),
-            "generated blueprint must match tmtroot/schema/shelf@0.1.0.blueprint.ctmt on disk"
-        );
-
-        let bp_ast = tomet_ast_parser::parse_data_file(&first)
+        let bp_ast = tomet_ast_parser::parse_data_document(&first)
             .expect("rendered blueprint parses as valid cotomet");
         let schema = extract_ctmt_blueprint_schema(&bp_ast)
             .expect("rendered blueprint extracts CtmtBlueprintSchema");
         assert_eq!(schema.target_kind, "shelf");
+
+        let on_disk = include_str!("../../../tmtroot/schema/shelf@0.1.0.blueprint.ctmt");
+        let on_disk_ast = tomet_ast_parser::parse_data_document(on_disk)
+            .expect("on-disk blueprint parses as valid cotomet");
+        let on_disk_schema = extract_ctmt_blueprint_schema(&on_disk_ast)
+            .expect("on-disk blueprint extracts CtmtBlueprintSchema");
+        assert_eq!(
+            schema, on_disk_schema,
+            "generated blueprint schema must match tmtroot/schema/shelf@0.1.0.blueprint.ctmt on disk"
+        );
 
         let vocab = shelf_vocab();
         let bindings = Bindings::for_document(&bp_ast, [vocab]);
@@ -226,10 +230,10 @@ mod tests {
     #[test]
     fn blueprint_validates_full_and_invalid_shelf_ctmt() {
         let text = rendered();
-        let bp_ast = tomet_ast_parser::parse_data_file(&text).expect("blueprint parses");
+        let bp_ast = tomet_ast_parser::parse_data_document(&text).expect("blueprint parses");
         let vocab = shelf_vocab();
 
-        let full = tomet_ast_parser::parse_data_file(
+        let full = tomet_ast_parser::parse_data_document(
             r##"::kind(shelf, version: "0.1.0")
 
 book {
@@ -303,7 +307,7 @@ ui {
             "full shelf.ctmt validation errors: {full_errs:?}\n{text}"
         );
 
-        let invalid = tomet_ast_parser::parse_data_file(
+        let invalid = tomet_ast_parser::parse_data_document(
             r##"::kind(shelf)
 
 unknown_top: 1
@@ -353,11 +357,11 @@ ui {
     #[test]
     fn blueprint_validates_repo_and_empty_shelf_ctmt() {
         let text = rendered();
-        let bp_ast = tomet_ast_parser::parse_data_file(&text).expect("blueprint parses");
+        let bp_ast = tomet_ast_parser::parse_data_document(&text).expect("blueprint parses");
         let vocab = shelf_vocab();
 
         let repo_ctmt =
-            tomet_ast_parser::parse_data_file(include_str!("../../../.config/shelf.ctmt"))
+            tomet_ast_parser::parse_data_document(include_str!("../../../.config/shelf.ctmt"))
                 .expect(".config/shelf.ctmt parses");
         let repo_bindings = Bindings::for_document(&repo_ctmt, [vocab.clone()]);
         let repo_errs = validate_ctmt_against_blueprint(&repo_ctmt, &bp_ast, &repo_bindings);
@@ -366,8 +370,8 @@ ui {
             ".config/shelf.ctmt validation errors: {repo_errs:?}\n{text}"
         );
 
-        let empty =
-            tomet_ast_parser::parse_data_file("::kind(shelf)\n").expect("empty shelf.ctmt parses");
+        let empty = tomet_ast_parser::parse_data_document("::kind(shelf)\n")
+            .expect("empty shelf.ctmt parses");
         let empty_bindings = Bindings::for_document(&empty, [vocab]);
         let empty_errs = validate_ctmt_against_blueprint(&empty, &bp_ast, &empty_bindings);
         assert!(

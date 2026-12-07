@@ -10,7 +10,7 @@ pub struct ScannedVault {
     pub media_files: Vec<MediaFileInfo>,
     pub vault_index: tomet::links::VaultLinkIndex,
     pub workspace_config_src: Option<String>,
-    pub workspace_config_declarations: Vec<tomet::ast::Declaration>,
+    pub workspace_config_declarations: Vec<tomet::ast::Attribute>,
     /// The documents that shape the book without being part of it:
     /// `*.index.tmt` and `*.config.tmt`, in filename order, so a long index
     /// can be split the way a long stylesheet is.

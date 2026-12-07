@@ -22,18 +22,18 @@ tomet-shelf-search      = { path = "crates/tomet-shelf-headless-search" }
 tomet-shelf-serve       = { path = "crates/tomet-shelf-headless-serve" }
 
 #= Tomet
-cotomet = { git = "https://github.com/tomet-lang/tomet.git" }
+cotomet = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 repo-dirs = { git = "https://github.com/tomet-lang/repo-dirs.git" }
-tomet = { git = "https://github.com/tomet-lang/tomet.git", features = [
+tomet = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0", features = [
   "deps",
   "links",
   "parser",
 ] }
-tomet-ast-parser          = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-convert-html        = { git = "https://github.com/tomet-lang/tomet-convert.git" }
-tomet-semantics           = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-spec                = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-validator-blueprint = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-ast-parser          = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-convert-html        = { git = "https://github.com/tomet-lang/tomet-convert.git", tag = "v0.1.1" }
+tomet-semantics           = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-spec                = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-validator-blueprint = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 
 #= Crates.io
 anyhow = "1.0"
