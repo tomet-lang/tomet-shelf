@@ -1,0 +1,9 @@
+packages {
+  tomet-shelf {
+    tag_prefix: v
+    version_files: (
+      (path: "nix/pkgs/tomet-shelf.nix", pattern: [version = "<?version(version)>";])
+    )
+    changelog {
+      blueprint: "tmtroot/schema/changelog.blueprint.tmt"
+} } }
