@@ -18,9 +18,7 @@
         type:    string
         default: lucide
         about:   | Icon package name.
-      }
-    }
-  }
+  } } }
   text {
     about: | A text or emoji marker with an optional CSS color for `ui.markers.custom`.
     args {
@@ -33,7 +31,5 @@
       color {
         type: string
         about: | Optional CSS color for the marker (e.g. `"#ef4444"`).
-      }
-    }
-  }
+  } } }
 )

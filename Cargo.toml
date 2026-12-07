@@ -29,10 +29,10 @@ tomet = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0", featu
   "links",
   "parser",
 ] }
-tomet-ast-parser          = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
-tomet-convert-html        = { git = "https://github.com/tomet-lang/tomet-convert.git", tag = "v0.1.1" }
-tomet-semantics           = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
-tomet-spec                = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-ast-parser = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-convert-html = { git = "https://github.com/tomet-lang/tomet-convert.git", tag = "v0.1.1" }
+tomet-semantics = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-spec = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 tomet-validator-blueprint = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 
 #= Crates.io
