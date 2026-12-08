@@ -29,7 +29,7 @@ let
   commonArgs = {
     inherit src;
     pname = "tomet-shelf";
-    version = "0.1.0";
+    version = "0.1.1";
     # build.rs shells out to `tailwindcss`, `lightningcss`, and `esbuild` to
     # compile utility CSS, bundle/minify stylesheets, and bundle JS; the
     # sandboxed build needs them on PATH same as `nix/dev.nix` provides them.

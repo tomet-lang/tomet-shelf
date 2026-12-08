@@ -3799,7 +3799,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-assets"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "askama",
@@ -3814,7 +3814,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -3827,7 +3827,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "cotomet",
@@ -3841,7 +3841,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-document"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "image",
@@ -3860,7 +3860,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-headless"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "image",
@@ -3889,14 +3889,14 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-icons"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tomet",
 ]
 
 [[package]]
 name = "tomet-shelf-incremental"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -3908,7 +3908,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-render"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "regex",
@@ -3925,7 +3925,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-route"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -3935,7 +3935,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-search"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3943,7 +3943,7 @@ dependencies = [
 
 [[package]]
 name = "tomet-shelf-serve"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",

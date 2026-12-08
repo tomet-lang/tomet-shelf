@@ -1,0 +1,235 @@
+::kind(changelog)
+
+::id(changelog-0-1-1)
+
+::export(type: commonmark, path: docs/changelog/0.1.1.md)
+
+::meta(
+  lang: en
+)
+
+@comment[Generated from tmtroot/changelog/0.1.1.tmt. Edit that, then `tomet-convert .`.]
+
+=[ 0.1.1 ]
+
+Released on 2026-12-08.
+
+==[ Features ]
+
+- @strong[tomet]: follow tomet v0.6.0 and tomet-convert v0.1.1
+- @strong[config]: migrate shelf.toml to shelf.ctmt with vocabulary and blueprint schema
+- @strong[config]: support .config/shelf.toml via repo-dirs with fallback
+- @strong[incremental]: implement incremental build cache and fine-grained invalidation engine
+- @strong[assets]: add custom 404 page with return home button
+- @strong[assets]: bundle and minify stylesheets with lightningcss CLI
+- @strong[assets]: overhaul layout to authentic 3-pane architecture with unified background, semantic borders, and elevated button layer
+- setup GitHub Pages workflow and twrit rust-api docs
+- @strong[assets]: redesign UI to border-less shadow-elevated Obsidian x Wikipedia style
+- @strong[deps]: migrate to unified tomet facade crate and latest declaration syntax
+- adapt to latest tomet AST List variant
+- @strong[repo]: initialize colocated jj and generate AGENTS.md from tmtroot
+- update tomet to latest commit 4bc3fadd and adapt to Block list content
+- @strong[config]: add base_path support with base alias for subdirectory hosting
+- @strong[search]: fall back to native search in dev server when search is pagefind
+- @strong[syntax]: update tomet to latest with footnote, heading, and tag support and update docs
+- @strong[search]: add native search engine with Pagefind fallback
+- @strong[serve]: support hot reloading tmtbook.toml configuration in dev server
+- @strong[serve]: implement in-memory ssr with zero disk writes
+- @strong[routing]: support hierarchical, flat, and id routing with collision resolution
+- @strong[slug]: sanitize symbols, spaces, and emoji in document URLs
+- @strong[search]: boost exact and prefix matches and display path in search results
+- @strong[search]: index document slugs and paths in Pagefind metadata
+- @strong[edit]: add a dev-only read-only source viewer
+- @strong[links]: fix external favicon alignment and add note icons to internal links
+- @strong[style]: update
+- @strong[marker]: realistic highlighter styling for ==xxx==
+- @strong[links]: add brand icons and favicons to external links
+- @strong[marker,document]: support inline elements in list markers and restore interpolations
+- @strong[ui]: add TypeScript configuration, type declarations, and tailwind.config.ts
+- @strong[ui]: finish the Tailwind rollout across the remaining CSS files
+- @strong[ui]: migrate sticky-edge-btn onto <tmt-btn>
+- @strong[ui]: convert the classic-view hero-section to Tailwind, fix a real regression
+- @strong[ui]: extend Tailwind conversion across the rest of 40-hero.css
+- @strong[ui]: introduce Tailwind as a pilot on the hero section
+- @strong[ui]: give the tmt-* primitives a shared spacing/text/radius scale
+- @strong[ui]: externalize component CSS and add <tmt-swatch>/<tmt-switch> primitives
+- @strong[ui]: extend <tmt-icon> to floating controls and harden icon controller
+- @strong[ui]: introduce encapsulated primitives (<tmt-btn>, <tmt-badge>, <tmt-icon>) and enforce interaction rules
+- @strong[avatar]: layout 2-character icons diagonally (top-left and bottom-right)
+- @strong[avatar]: add diagonal layout for 2-character icons, 2x2 grid for 3-4 chars, and initials for 5+ chars
+- @strong[markers]: remove bullet for badge markers and align nested indentation to character grid
+- @strong[document]: add code block language badge and copy button
+- @strong[document]: add alternate checkbox markers, badges, and opt-in config
+- @strong[mobile]: add touch swipe gestures for drawer, data pane, and lightbox
+- @strong[mobile]: optimize touch latency, input zooming, table overflow, and search sheet
+- @strong[theme]: decouple shell color, pattern, and contrast with fixed GPU tiling
+- @strong[style]: fix background
+- @strong[ui]: refine cards, hover previews, lightweight PJAX router, and theme interactions
+- @strong[document]: support link and embed elements in @meta banner, images, and link values
+- @strong[i18n]: automatically switch default dictionary between English and Japanese based on lang
+- @strong[texture]: apply marble texture to shell & data pane, and fine noise to paper
+- @strong[edit-menu]: add desktop hover and shell theme to edit dropdown
+- @strong[shell]: add shell palette switcher and theme presets
+- @strong[search]: index infobox metadata and clean up search excerpt noise
+- @strong[media]: implement image optimization pipeline with WebP cache
+- enhance classic view sticky tabs and clean up UI styles
+- @strong[doc]: render @ruby and @doc.icon
+- @strong[ui]: add a page-load progress bar, flip the transition to left-right
+- @strong[ui]: rework the sidebar into a bookshelf, add an A-Z/tag lookup panel
+- @strong[ui]: open the sticky-tab accordion with View Transitions
+- @strong[catalog]: support ${filter(...)} queries in doc.index
+- @strong[pane]: show the written index beside the page
+- @strong[build]: choose what the book publishes by @kind
+- @strong[catalog]: let the vault write its own note list
+- @strong[links]: show backlinks in the links pane
+- @strong[ui]: put the heading you are reading in the address bar
+- @strong[ui]: sticky tabs gain a vertical mode, and the bar becomes navigable
+- expose library interface for tmtbook integration
+- @strong[ui]: draggable floating controls with 6-dot handle, cohesive sticky-tab index shapes, pastel level colors, and continuous baseline
+- @strong[ui]: horizontal inline tree accordion for sticky tabs ([H1] (H2) (H3 active) (H2) [H1])
+- @strong[ui]: restore single-line sticky tabs, fix dropdown clipping with fixed positioning, H1/H2 sizing hierarchy, and active tab lift-up
+- @strong[ui]: authentic sticky-tab index styling, pop-out child subtabs shelf, and clear header level badges
+- @strong[ui]: add sticky-tab headings (付箋見出し) with scrollspy sync and dropdown
+- @strong[serve]: smart hot reload with DOM swap, scroll preservation, CSS injection, and targeted updates
+- add theme toggle, precision scrollspy, editor dropdown, and nav placeholders
+- render clickable links and pills for meta references
+- @strong[ui]: restore color chips in infobox, add toc scrollspy, and optimize mobile view
+- @strong[ui]: unify rail toc button, restore classic view, and fix kind tag styling
+- @strong[ui]: separate rail brand from tools, fix pane clipping, and restore heading/zoom styles
+- initial release of tmtbook - standalone Rust book/wiki generator
+
+==[ Fixes ]
+
+- @strong[ui]: restore border-less layout, prune dead CSS, and modularize frontend TS
+- @strong[document]: remove redundant struct update in RenderOptions
+- @strong[build]: point check-ui at frontend/tsconfig.json
+- @strong[links]: align emoji and replaced link icons using CSS baseline and middle standards
+- @strong[ui]: shell CSS variable bridging, and shadow roots lost on SPA nav
+- @strong[ui]: restore marble slab with bleed offset and improve mobile shell layout
+- @strong[router]: restore browser back/forward navigation and scroll state in PJAX
+- clean up clippy let-chains and unused mut in image_opt
+- @strong[ui]: left-align search results popup and prevent right overflow
+- restore book view tabs and implement floating sticky tabs with unified scrollspy in classic view
+- restore vertical tabs mode styling and eliminate redundant classic view tabs
+- @strong[ui]: stop leaking scroll listeners onto persistent elements
+- @strong[ui]: stop clipping the catalog page to one screenful in book mode
+- @strong[ui]: settle the scrollspy once per scroll instead of every frame
+- @strong[ui]: stop animating sticky tab height, only its paint
+- @strong[ui]: refine sticky tab popover fusion, edge jump buttons, and SPA hover lifecycle
+- @strong[ui]: invert sticky tab edge jump button colors across themes
+- @strong[ui]: unify sticky tab and hover popover colors using css variables
+- @strong[ui]: drop the leftover "本文" label from the sticky tab band
+- @strong[ui]: let an active tab rise too when its popover opens
+- @strong[ui]: lift the slot the open tab lives in, and lighten the shadows
+- @strong[ui]: one crisp shadow on every tab, and lift the open one over the page
+- @strong[ui]: even tab widths, stable text while a vertical tab extends, deeper shadows
+- @strong[build]: restore the git sources in Cargo.lock
+- @strong[ui]: clamp the vertical tab labels without leaking the next line
+- @strong[build]: restore the git sources in Cargo.lock
+- @strong[ui]: the scrollspy misses headings crossed in a single frame
+- @strong[media]: stop re-copying unchanged assets when hard links are unavailable
+- @strong[ui]: square the edit menu, steady the sticky tabs, kill the pane flash
+- honour url_prefix on disk, batch watcher events, prune stale output
+- @strong[book]: escape hand-built infobox HTML, match excludes on path segments
+- @strong[ui]: ensure baseline overlay sits on top of sticky tabs, replace glow with subtle ambient shadow
+- @strong[ui]: borderless soft pastel sticky tabs, darker header background, and refined colored shadow
+- @strong[ui]: fix 1px bottom gap on inactive sticky tabs, enlarge font sizes and header height
+- @strong[ui]: eliminate sticky tab hover movement, sharpen floating controls, improve surface bg with colored borders, and add hover subheadings popover
+- @strong[book]: fix note title hijacking by H1 sections and resilient event delegation for rail tabs
+- @strong[ui]: rail tabs for panels, compact edit dropdown with SVG, and header theme toggle
+- resolve @meta media links, handle infobox images/costumes, and fix preview lingering
+- @strong[deps]: use https repository url for tomet dependencies to avoid ssh host verification
+- align .gitignore with tomet and clean nix packaging
+
+==[ Performance ]
+
+- @strong[search]: optimize native search with lazy excerpt, memoization, and short query skipping
+- @strong[ui]: unify vertical sticky-tabs FLIP, drop redundant view-transition resize
+- @strong[ui]: batch the sticky-tabs FLIP measurement to stop reflow thrashing
+- @strong[ui]: one IntersectionObserver scrollspy, versioned assets, no leaks
+- @strong[build]: skip Pagefind and site-wide walks when nothing moved
+- parallelize rendering with Rayon, add I/O skip caching, and optimize media copying
+
+==[ Other ]
+
+- format workspace
+- take tomet-convert and tomet-lsp from their own repos
+- @strong[deps]: update tomet crates to 0d5e8871
+- migrate schemas to 0.1.0 and update tomet to resolve_site_links
+- @strong[schema]: flatten tmtroot/schema directory and sync catasto@1.0.0.blueprint.ctmt
+- @strong[deps]: follow tomet 115afe91, sync commonfiles, and update flake.lock
+- follow tomet b87a2c62, update catasto, and update flake.lock
+- follow tomet main (File, declarations, vault.config.tmt)
+- @strong[config]: move UI i18n dictionaries to assets and metadata defaults to document
+- @strong[assets]: refine theme contrast, neutral dark tones, and elevation shadows
+- @strong[assets]: format and streamline frontend TypeScript components
+- @strong[assets]: merge tomet-shelf-template into tomet-shelf-assets
+- @strong[crates]: decompose headless-render into document, icons, render, and headless
+- @strong[template]: migrate template engine from minijinja to compile-time askama
+- @strong[agents]: record UI redesign spec and refactoring tasks
+- @strong[crates]: rename tomet-shelf-headless-core to tomet-shelf-headless
+- @strong[crates]: extract tomet-shelf-route and tomet-shelf-template, decouple minijinja from headless
+- @strong[crates]: split headless engine into tomet-shelf-headless-* and decouple assets
+- take the common files through catasto, and the Nix CI from commonfiles
+- format with rustfmt and statix
+- @strong[deps]: take sisho fa6391e8, and with it the catasto and tomet 0.5
+- @strong[flake]: update sisho input
+- @strong[just]: run docs and docs-check through sisho
+- @strong[nix]: update the sisho pin
+- @strong[nix]: update the sisho pin to the revision that CI builds
+- @strong[nix]: take tomet and twrit from sisho
+- rename tomet-book and tmtbook to tomet-shelf
+- @strong[agents]: note jj --no-pager and unfamiliar-changes rules
+- @strong[repo]: add readme, contributing, and tmtbook config
+- @strong[nix]: update twrit input to cachix binary cache
+- add GitHub Actions workflow with Cachix cache
+- @strong[nix]: configure cachix binary cache and update tomet input
+- @strong[tmtbook]: split into specialized crates and extract app CLI
+- reorganize into virtual workspace with app/ and crates/tmtbook*
+- standardize workspace configuration and update tomet dependencies
+- @strong[search]: add notes comparing pagefind and native search
+- @strong[vault]: update roadmap items
+- @strong[book]: split mod.rs and meta.rs into focused submodules
+- @strong[vault]: update roadmap items
+- @strong[vault]: update roadmap and note structure
+- @strong[nix]: update dev shell dependencies
+- @strong[ui]: single-source search/lookup/recent/peek row markup via <template>
+- fold tmtbook-core back into root tmtbook, rename ui/ to frontend/
+- split workspace into core engine, generic dev server, and cli
+- @strong[ui]: reorganize frontend into ui/ directory with TypeScript and esbuild
+- drop the redundant space after an icon/badge marker span
+- @strong[nix]: add tailwindcss and just to the dev shell
+- @strong[cargo]: update lock file
+- add twrit to devShell and update flake/cargo lockfiles
+- @strong[cargo]: update lockfile to include tomet-search dependency
+- @strong[cargo]: update tomet git revision in lockfile
+- use github: flake input shorthand and update author
+- add MIT OR Apache-2.0 dual license
+- @strong[i18n]: extract language dictionaries and helpers into dedicated i18n module
+- @strong[frontend]: unify ScrollSpy, deduplicate document fetching, and clean up UI assets
+- format Cargo.toml
+- optimize build performance and eliminate duplicate pipeline logic
+- @strong[content]: refine list indentation to 1 CJK char and bullet markers
+- update design philosophies and development progress notes
+- @strong[ui]: refine link styling and section heading badges
+- update Cargo.lock
+- @strong[ui]: replace the accordion's View Transition with a precomputed FLIP
+- @strong[ui]: split book-view.js, share rAF-throttle and storage helpers
+- @strong[ui]: keep the scrollspy live during scroll
+- catch tmtroot's index up to the doc.index rework, note the catalog feature
+- bump tomet-core dependencies to the pushed doc.index rework
+- @strong[code]: translate code comments across src from Japanese to English
+- move idea and roadmap notes into tmtroot/dev/
+- @strong[config]: one config, and it lives in the vault
+- give tmtroot its own config, spelling out what it publishes
+- give tmtroot a written index
+- @strong[assets]: split the stylesheet and script into readable files
+- @strong[templates]: pull the repeated page fragments into macros
+- @strong[ui]: move interface text out of the markup into config
+- @strong[document]: split the 1100-line module by what it does
+- @strong[deps]: point tomet at the heading-outline revision
+- @strong[nix]: only feed the compiler what it compiles
+- @strong[book]: build the TOC from the renderer's heading outline
+- refine the "why Rust" wording in what-is-tmtbook
+- add what-is-tmtbook and update ideas
+- @strong[infobox]: add image containment and costume switcher styles
